@@ -49,16 +49,26 @@ public class RoomRepository {
         .orElseThrow(() -> new RoomNotFoundException(id));
   }
 
+  public List<RoomEntity> findByIdsForUpdate(List<String> ids, Duration lockTimeout) {
+    configureLockTimeout(lockTimeout);
+    return entityManager
+        .createQuery("select r from RoomEntity r where r.id in :ids order by r.id",
+            RoomEntity.class)
+        .setParameter("ids", ids)
+        .setLockMode(PESSIMISTIC_WRITE)
+        .getResultList();
+  }
+
   public RoomEntity save(RoomEntity room) {
     return roomJpaRepository.save(room);
   }
 
-  public void delete(RoomEntity room) {
-    roomJpaRepository.delete(room);
-  }
-
   public long deleteInactive(Instant cutoff) {
     return roomJpaRepository.deleteInactive(cutoff);
+  }
+
+  public int deleteByIds(List<String> roomIds) {
+    return roomJpaRepository.deleteByIds(roomIds);
   }
 
   private Optional<RoomEntity> findWithPlayersByIdForUpdateOptional(String id,

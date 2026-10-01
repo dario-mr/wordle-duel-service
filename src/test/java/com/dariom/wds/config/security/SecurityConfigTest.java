@@ -57,7 +57,7 @@ class SecurityConfigTest {
 
     // Assert
     assertThat(matches(matcher, "POST", "/api/v1/rooms")).isTrue();
-    assertThat(matches(matcher, "DELETE", "/admin/rooms/1")).isTrue();
+    assertThat(matches(matcher, "DELETE", "/admin/rooms")).isTrue();
     assertThat(matches(matcher, "POST", "/auth/logout")).isFalse();
   }
 

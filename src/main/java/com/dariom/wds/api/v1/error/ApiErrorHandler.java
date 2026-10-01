@@ -39,6 +39,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 @Slf4j
 @Order(1)
@@ -140,6 +141,13 @@ public class ApiErrorHandler {
 
     return ResponseEntity.status(BAD_REQUEST)
         .body(new ErrorResponse(errorCode));
+  }
+
+  @ExceptionHandler(HandlerMethodValidationException.class)
+  public ResponseEntity<ErrorResponse> handleMethodValidation() {
+    log.warn("Request method validation failed");
+    return ResponseEntity.status(BAD_REQUEST)
+        .body(new ErrorResponse(GENERIC_BAD_REQUEST));
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)

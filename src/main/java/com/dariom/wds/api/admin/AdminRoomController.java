@@ -9,13 +9,16 @@ import com.dariom.wds.domain.RoomRounds;
 import com.dariom.wds.domain.RoomStatus;
 import com.dariom.wds.service.room.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +31,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -67,17 +70,19 @@ public class AdminRoomController {
         roomId, playerSearch, createdAt, lastUpdatedAt);
   }
 
-  @Operation(summary = "Delete room", description = "Deletes a room and all related data (rounds, guesses, players, etc).")
+  @Operation(summary = "Delete rooms", description =
+      "Deletes the requested rooms and all related data (rounds, guesses, players, etc).")
   @ApiResponses({
-      @ApiResponse(responseCode = "204", description = "Room deleted"),
-      @ApiResponse(responseCode = "404", description = "Room not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+      @ApiResponse(responseCode = "204", description = "Rooms deleted"),
+      @ApiResponse(responseCode = "404", description = "A room was not found",
+          content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   })
-  @DeleteMapping("/{roomId}")
-  public ResponseEntity<Void> deleteRoom(
-      @Parameter(description = "Room identifier", required = true) @PathVariable String roomId
+  @DeleteMapping
+  public ResponseEntity<Void> deleteRooms(
+      @Valid @RequestBody @NotEmpty List<@NotBlank String> roomIds
   ) {
-    log.info("Admin delete room <{}>", roomId);
-    roomService.deleteRoomById(roomId);
+    log.info("Admin delete rooms count={}", roomIds.size());
+    roomService.deleteRoomsByIds(roomIds);
     return ResponseEntity.noContent().build();
   }
 

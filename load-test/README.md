@@ -75,8 +75,7 @@ Install k6, then set the allowlisted load-test URL, including its route prefix:
 export BASE_URL='https://wordle-duel.dariolab.com/_load-test/wordle-duel-service'
 export APPROVED_BASE_URL="$BASE_URL"
 export SESSION_FILE="$HOME/.config/wordle-duel/session.json"
-MAX_VUS=5 RAMP_SECONDS=30 HOLD_SECONDS=60 THINK_MS=1000 \
-  k6 run load-tests/load.js
+MAX_VUS=5 RAMP_SECONDS=30 HOLD_SECONDS=60 THINK_MS=1000 k6 run load-test/load.js
 ~~~
 
 This ramps from 1 to 5 concurrent matches over 30 seconds, then holds for 60 seconds. It lets active
@@ -86,8 +85,7 @@ reuse the same rooms:
 
 ~~~sh
 export ROOM_IDS='["<room 1 UUID>","<room 2 UUID>","<room 3 UUID>","<room 4 UUID>","<room 5 UUID>"]'
-MAX_VUS=20 RAMP_SECONDS=10 HOLD_SECONDS=60 THINK_MS=0 \
-  k6 run load-tests/load.js
+MAX_VUS=20 RAMP_SECONDS=10 HOLD_SECONDS=60 THINK_MS=0 k6 run load-test/load.js
 ~~~
 
 Before running, sync the Dockmaster change. The special route is limited to laptop IP 86.49.252.100

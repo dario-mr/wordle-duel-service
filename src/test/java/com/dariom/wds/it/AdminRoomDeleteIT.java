@@ -3,6 +3,7 @@ package com.dariom.wds.it;
 import static com.dariom.wds.domain.Language.IT;
 import static com.dariom.wds.domain.RoomStatus.WAITING_FOR_PLAYERS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,8 +22,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
@@ -43,31 +44,35 @@ class AdminRoomDeleteIT extends AbstractRedisTest {
   private EntityManager entityManager;
 
   @Test
-  void deleteRoomById_userRole_returnsForbidden() throws Exception {
+  void deleteRooms_userRole_returnsForbidden() throws Exception {
     // Arrange
     var userAuthentication = itHelper.userAuthentication();
 
     // Act / Assert
-    mockMvc.perform(delete("/admin/rooms/{roomId}", "room-1")
+    mockMvc.perform(delete("/admin/rooms")
             .with(userAuthentication)
-            .with(csrf()))
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("[\"room-1\"]"))
         .andExpect(status().isForbidden());
   }
 
   @Test
-  void deleteRoomById_roomMissing_returnsNotFound() throws Exception {
+  void deleteRooms_singleRoomMissing_returnsNotFound() throws Exception {
     // Arrange
     var adminAuthentication = itHelper.adminAuthentication();
 
     // Act / Assert
-    mockMvc.perform(delete("/admin/rooms/{roomId}", "missing-room")
+    mockMvc.perform(delete("/admin/rooms")
             .with(adminAuthentication)
-            .with(csrf()))
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("[\"missing-room\"]"))
         .andExpect(status().isNotFound());
   }
 
   @Test
-  void deleteRoomById_adminRole_deletesRoomAndChildren() throws Exception {
+  void deleteRooms_singleRoom_deletesRoomAndChildren() throws Exception {
     // Arrange
     var adminAuthentication = itHelper.adminAuthentication();
     var roomId = "room-cascade";
@@ -110,9 +115,11 @@ class AdminRoomDeleteIT extends AbstractRedisTest {
     assertThat(count("select count(*) from guess_letters")).isEqualTo(1);
 
     // Act
-    mockMvc.perform(delete("/admin/rooms/{roomId}", roomId)
+    mockMvc.perform(delete("/admin/rooms")
             .with(adminAuthentication)
-            .with(csrf()))
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("[\"" + roomId + "\"]"))
         .andExpect(status().isNoContent());
     entityManager.flush();
     entityManager.clear();
@@ -124,6 +131,57 @@ class AdminRoomDeleteIT extends AbstractRedisTest {
     assertThat(count("select count(*) from guesses")).isEqualTo(0);
     assertThat(count("select count(*) from round_player_status")).isEqualTo(0);
     assertThat(count("select count(*) from guess_letters")).isEqualTo(0);
+  }
+
+  @Test
+  void deleteRooms_adminRole_deletesRequestedRooms() throws Exception {
+    var adminAuthentication = itHelper.adminAuthentication();
+    roomJpaRepository.saveAll(List.of(room("bulk-1"), room("bulk-2"), room("keep")));
+    entityManager.flush();
+    entityManager.clear();
+
+    mockMvc.perform(delete("/admin/rooms")
+            .with(adminAuthentication)
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("[\"bulk-1\",\"bulk-2\"]"))
+        .andExpect(status().isNoContent());
+
+    entityManager.flush();
+    entityManager.clear();
+    assertThat(count("select count(*) from rooms where id in (?, ?)", "bulk-1", "bulk-2"))
+        .isZero();
+    assertThat(count("select count(*) from rooms where id = ?", "keep")).isEqualTo(1);
+  }
+
+  @Test
+  void deleteRooms_emptyList_returnsBadRequest() throws Exception {
+    mockMvc.perform(delete("/admin/rooms")
+            .with(itHelper.adminAuthentication())
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("[]"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void deleteRooms_blankRoomId_returnsBadRequest() throws Exception {
+    mockMvc.perform(delete("/admin/rooms")
+            .with(itHelper.adminAuthentication())
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("[\"\"]"))
+        .andExpect(status().isBadRequest());
+  }
+
+  private RoomEntity room(String roomId) {
+    var room = new RoomEntity();
+    room.setId(roomId);
+    room.setLanguage(IT);
+    room.setStatus(WAITING_FOR_PLAYERS);
+    room.addPlayer("player-" + roomId);
+    room.setPlayerMatchScore("player-" + roomId, 0);
+    return room;
   }
 
   private long count(String sql, Object... params) {

@@ -580,34 +580,49 @@ class RoomServiceTest {
   }
 
   @Test
-  void deleteRoomById_roomExists_deletesRoom() {
+  void deleteRoomsByIds_singleRoom_deletesRoom() {
     // Arrange
     var room = waitingRoom("room-1", "p1");
-    when(roomRepository.findWithPlayersByIdForUpdate(eq("room-1"), any())).thenReturn(room);
+    when(roomRepository.findByIdsForUpdate(List.of("room-1"), lockProperties.acquireTimeout()))
+        .thenReturn(List.of(room));
 
     // Act
-    roomService.deleteRoomById("room-1");
+    roomService.deleteRoomsByIds(List.of("room-1"));
 
     // Assert
-    verify(roomRepository).findWithPlayersByIdForUpdate("room-1", lockProperties.acquireTimeout());
-    verify(roomRepository).delete(room);
+    verify(roomRepository).findByIdsForUpdate(List.of("room-1"), lockProperties.acquireTimeout());
+    verify(roomRepository).deleteByIds(List.of("room-1"));
   }
 
   @Test
-  void deleteRoomById_roomMissing_throwsRoomNotFoundException() {
+  void deleteRoomsByIds_singleRoomMissing_throwsRoomNotFoundException() {
     // Arrange
-    when(roomRepository.findWithPlayersByIdForUpdate(anyString(), any()))
-        .thenThrow(new RoomNotFoundException("room-1"));
+    when(roomRepository.findByIdsForUpdate(List.of("room-1"), lockProperties.acquireTimeout()))
+        .thenReturn(List.of());
 
     // Act
-    var thrown = catchThrowable(() -> roomService.deleteRoomById("room-1"));
+    var thrown = catchThrowable(() -> roomService.deleteRoomsByIds(List.of("room-1")));
 
     // Assert
     assertThat(thrown)
         .isInstanceOf(RoomNotFoundException.class)
         .hasMessage("Room <room-1> not found");
-    verify(roomRepository).findWithPlayersByIdForUpdate("room-1", lockProperties.acquireTimeout());
-    verify(roomRepository, never()).delete(any());
+    verify(roomRepository).findByIdsForUpdate(List.of("room-1"), lockProperties.acquireTimeout());
+    verify(roomRepository, never()).deleteByIds(any());
+  }
+
+  @Test
+  void deleteRoomsByIds_deletesDistinctRoomIds() {
+    var room1 = waitingRoom("room-1", "p1");
+    var room2 = waitingRoom("room-2", "p2");
+    when(roomRepository.findByIdsForUpdate(List.of("room-1", "room-2"),
+        lockProperties.acquireTimeout())).thenReturn(List.of(room1, room2));
+
+    roomService.deleteRoomsByIds(List.of("room-2", "room-1", "room-2"));
+
+    verify(roomRepository).findByIdsForUpdate(List.of("room-1", "room-2"),
+        lockProperties.acquireTimeout());
+    verify(roomRepository).deleteByIds(List.of("room-1", "room-2"));
   }
 
   private static RoomEntity waitingRoom(String roomId, String playerId) {

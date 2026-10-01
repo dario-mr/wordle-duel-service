@@ -33,6 +33,7 @@ import com.dariom.wds.domain.RoomStatus;
 import com.dariom.wds.exception.PlayerNotInRoomException;
 import com.dariom.wds.exception.RoomAccessDeniedException;
 import com.dariom.wds.exception.RoomLockedException;
+import com.dariom.wds.exception.RoomNotFoundException;
 import com.dariom.wds.exception.RoomNotReadyException;
 import com.dariom.wds.persistence.entity.RoomEntity;
 import com.dariom.wds.persistence.entity.RoomPlayerEntity;
@@ -196,14 +197,27 @@ public class RoomService {
   }
 
   @Transactional
-  public void deleteRoomById(String roomId) {
+  public void deleteRoomsByIds(List<String> roomIds) {
+    var orderedRoomIds = roomIds.stream().distinct().sorted().toList();
+    var rooms = lockRoomsForDeletion(orderedRoomIds);
+    var foundRoomIds = rooms.stream().map(RoomEntity::getId).collect(toSet());
+
+    var missingRoomId = orderedRoomIds.stream()
+        .filter(roomId -> !foundRoomIds.contains(roomId))
+        .findFirst();
+    if (missingRoomId.isPresent()) {
+      throw new RoomNotFoundException(missingRoomId.get());
+    }
+
+    roomRepository.deleteByIds(orderedRoomIds);
+  }
+
+  private List<RoomEntity> lockRoomsForDeletion(List<String> roomIds) {
     try {
-      var room = roomRepository.findWithPlayersByIdForUpdate(roomId,
-          lockProperties.acquireTimeout());
-      roomRepository.delete(room);
+      return roomRepository.findByIdsForUpdate(roomIds, lockProperties.acquireTimeout());
     } catch (PessimisticLockingFailureException | PessimisticLockException |
              LockTimeoutException e) {
-      throw new RoomLockedException(roomId);
+      throw new RoomLockedException(roomIds);
     }
   }
 

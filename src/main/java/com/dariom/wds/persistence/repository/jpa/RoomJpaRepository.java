@@ -44,4 +44,8 @@ public interface RoomJpaRepository extends JpaRepository<RoomEntity, String>,
       """)
   long deleteInactive(@Param("cutoff") Instant cutoff);
 
+  @Modifying(flushAutomatically = true, clearAutomatically = true)
+  @Query("delete from RoomEntity r where r.id in :roomIds")
+  int deleteByIds(@Param("roomIds") List<String> roomIds);
+
 }

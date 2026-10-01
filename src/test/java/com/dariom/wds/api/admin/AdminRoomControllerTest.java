@@ -113,12 +113,12 @@ class AdminRoomControllerTest {
   }
 
   @Test
-  void deleteRoom_validRequest_returnsNoContent() {
-    // Act
-    var response = controller.deleteRoom("room-1");
+  void deleteRooms_validRequest_returnsNoContent() {
+    var roomIds = List.of("room-1", "room-2");
 
-    // Assert
+    var response = controller.deleteRooms(roomIds);
+
     assertThat(response.getStatusCode().value()).isEqualTo(204);
-    verify(roomService).deleteRoomById("room-1");
+    verify(roomService).deleteRoomsByIds(roomIds);
   }
 }
