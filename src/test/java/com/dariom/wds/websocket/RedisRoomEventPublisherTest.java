@@ -11,8 +11,8 @@ import com.dariom.wds.websocket.model.EventType;
 import com.dariom.wds.websocket.model.RoomEvent;
 import com.dariom.wds.websocket.model.RoomEventToPublish;
 import com.dariom.wds.websocket.model.ScoresUpdatedPayload;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -52,7 +52,7 @@ class RedisRoomEventPublisherTest {
     var event = new RoomEvent(EventType.SCORES_UPDATED, new ScoresUpdatedPayload(java.util.Map.of()));
     var toPublish = new RoomEventToPublish("room-1", event);
     when(objectMapper.writeValueAsString(any()))
-        .thenThrow(new JsonProcessingException("serialize error") {
+        .thenThrow(new JacksonException("serialize error") {
         });
 
     // Act

@@ -1,7 +1,7 @@
 package com.dariom.wds.websocket;
 
 import com.dariom.wds.websocket.model.RoomEventToPublish;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.connection.Message;

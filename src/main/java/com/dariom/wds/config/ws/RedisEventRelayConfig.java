@@ -5,13 +5,12 @@ import static com.dariom.wds.websocket.RedisRoomEventPublisher.ROOM_EVENTS;
 import com.dariom.wds.websocket.RedisRoomEventSubscriber;
 import com.dariom.wds.websocket.model.EventPayload;
 import com.dariom.wds.websocket.model.EventPayloadMixin;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 @Configuration
 public class RedisEventRelayConfig {
@@ -27,10 +26,9 @@ public class RedisEventRelayConfig {
     return container;
   }
 
+  // typed as JsonMapper so Boot uses it app-wide: STOMP messages need the payload type too
   @Bean
-  ObjectMapper redisEventObjectMapper(Jackson2ObjectMapperBuilder builder) {
-    var mapper = builder.build();
-    mapper.addMixIn(EventPayload.class, EventPayloadMixin.class);
-    return mapper;
+  JsonMapper redisEventObjectMapper(JsonMapper.Builder builder) {
+    return builder.addMixIn(EventPayload.class, EventPayloadMixin.class).build();
   }
 }

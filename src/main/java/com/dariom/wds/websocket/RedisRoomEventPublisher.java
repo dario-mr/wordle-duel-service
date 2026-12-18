@@ -1,8 +1,8 @@
 package com.dariom.wds.websocket;
 
 import com.dariom.wds.websocket.model.RoomEventToPublish;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -28,7 +28,7 @@ public class RedisRoomEventPublisher {
     try {
       var json = objectMapper.writeValueAsString(roomEvent);
       redisTemplate.convertAndSend(ROOM_EVENTS, json);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       log.error("Failed to serialize room event: roomId=<{}>, event={}", roomEvent.roomId(),
           roomEvent.event(), e);
     } catch (Exception e) {

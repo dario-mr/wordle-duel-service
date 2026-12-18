@@ -23,28 +23,28 @@ public class RoomSpecifications {
 
   public static Specification<RoomEntity> statusIn(Collection<RoomStatus> statuses) {
     if (statuses == null || statuses.isEmpty()) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) -> root.get("status").in(statuses);
   }
 
   public static Specification<RoomEntity> languageEquals(Language language) {
     if (language == null) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) -> cb.equal(root.get("language"), language);
   }
 
   public static Specification<RoomEntity> roundsEquals(RoomRounds rounds) {
     if (rounds == null) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) -> cb.equal(root.get("configuredRounds"), rounds);
   }
 
   public static Specification<RoomEntity> roomIdContains(String roomId) {
     if (isBlank(roomId)) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) -> cb.like(root.get("id"), "%" + roomId.strip() + "%");
   }
@@ -59,7 +59,7 @@ public class RoomSpecifications {
 
   public static Specification<RoomEntity> playerMatches(String search, Set<String> matchingPlayerIds) {
     if (isBlank(search)) {
-      return null;
+      return Specification.unrestricted();
     }
     var pattern = "%" + search.strip().toLowerCase() + "%";
     return (root, query, cb) -> {
@@ -99,7 +99,7 @@ public class RoomSpecifications {
 
   private static Specification<RoomEntity> instantOn(String property, LocalDate date) {
     if (date == null) {
-      return null;
+      return Specification.unrestricted();
     }
 
     var start = date.atStartOfDay(ZoneOffset.UTC).toInstant();

@@ -2,7 +2,7 @@ package com.dariom.wds.domain;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -29,7 +29,7 @@ public enum RoomRounds {
       };
     }
 
-    if (value.isTextual() && value.textValue().equals("ENDLESS")) {
+    if (value.isString() && value.stringValue().equals("ENDLESS")) {
       return ENDLESS;
     }
 
