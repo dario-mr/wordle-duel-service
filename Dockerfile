@@ -1,5 +1,5 @@
 # Stage 1: Build the application
-FROM maven:3.9.13-eclipse-temurin-25 AS build
+FROM maven:3.9.16-eclipse-temurin-25 AS build
 WORKDIR /app
 COPY . .
 RUN mvn -B -q package -DskipTests

@@ -10,7 +10,8 @@ import com.dariom.wds.websocket.model.RoomEvent;
 import com.dariom.wds.websocket.model.RoomEventToPublish;
 import com.dariom.wds.websocket.model.RoomMessagePayload;
 import com.dariom.wds.websocket.model.ScoresUpdatedPayload;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
 import java.util.Map;
 import java.time.Instant;
@@ -23,9 +24,7 @@ class EventPayloadSerializationTest {
   private final ObjectMapper objectMapper = createObjectMapper();
 
   private static ObjectMapper createObjectMapper() {
-    var mapper = new ObjectMapper().findAndRegisterModules();
-    mapper.addMixIn(EventPayload.class, EventPayloadMixin.class);
-    return mapper;
+    return JsonMapper.builder().addMixIn(EventPayload.class, EventPayloadMixin.class).build();
   }
 
   static Stream<RoomEventToPublish> roomEvents() {

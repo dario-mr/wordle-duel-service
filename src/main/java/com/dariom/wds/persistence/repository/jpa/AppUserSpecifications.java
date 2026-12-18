@@ -12,7 +12,7 @@ public class AppUserSpecifications {
 
   public static Specification<AppUserEntity> fullNameContains(String fullName) {
     if (isBlank(fullName)) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) ->
         cb.like(cb.lower(root.get("fullName")), "%" + fullName.toLowerCase() + "%");
@@ -20,7 +20,7 @@ public class AppUserSpecifications {
 
   public static Specification<AppUserEntity> emailContains(String email) {
     if (isBlank(email)) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) ->
         cb.like(cb.lower(root.get("email")), "%" + email.toLowerCase() + "%");
@@ -28,7 +28,7 @@ public class AppUserSpecifications {
 
   public static Specification<AppUserEntity> displayNameContains(String displayName) {
     if (isBlank(displayName)) {
-      return null;
+      return Specification.unrestricted();
     }
     return (root, query, cb) ->
         cb.like(cb.lower(root.get("displayName")), "%" + displayName.toLowerCase() + "%");
@@ -36,7 +36,7 @@ public class AppUserSpecifications {
 
   public static Specification<AppUserEntity> playerSearch(String search) {
     if (isBlank(search)) {
-      return null;
+      return Specification.unrestricted();
     }
     var pattern = "%" + search.strip().toLowerCase() + "%";
     return (root, query, cb) -> cb.or(

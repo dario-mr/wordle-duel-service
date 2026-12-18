@@ -1,5 +1,6 @@
 package com.dariom.wds.it;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -8,16 +9,21 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.dariom.wds.websocket.model.EventType;
+import com.dariom.wds.websocket.model.PlayerJoinedPayload;
+import com.dariom.wds.websocket.model.RoomEvent;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.Cookie;
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.test.web.servlet.MockMvc;
@@ -42,8 +48,24 @@ class WebSocketConfigIT extends AbstractRedisTest {
   @Resource
   private IntegrationTestHelper itHelper;
 
+  @Resource
+  private SimpMessagingTemplate messagingTemplate;
+
   @Value("${server.servlet.session.cookie.name}")
   private String sessionCookieName;
+
+  @Test
+  void stompMessages_includePayloadType() {
+    // Arrange
+    var event = new RoomEvent(EventType.ROOM_CREATED, new PlayerJoinedPayload("p1", List.of("p1")));
+
+    // Act
+    var message = messagingTemplate.getMessageConverter().toMessage(event, null);
+
+    // Assert
+    assertThat(new String((byte[]) message.getPayload(), UTF_8))
+        .contains("\"@payloadType\":\"PLAYER_JOINED\"");
+  }
 
   @Test
   void websocketHandshake_withoutSession_rejected() {

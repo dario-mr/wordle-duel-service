@@ -1,11 +1,11 @@
-FROM container-registry.oracle.com/graalvm/native-image:25i3@sha256:18253bc0069911faa4326c2e37144210e0d51d84fbb06411cc1b0b39e4fb04a3 AS build
+FROM container-registry.oracle.com/graalvm/native-image:25i6@sha256:240e355534ee12c73a788b484ea725b83f8f053ee52bd955cee5cb8dc4a09ec9 AS build
 RUN microdnf install -y maven findutils && microdnf clean all
 WORKDIR /app
 COPY . .
 RUN mvn -B -Pnative -DskipTests package
 
 FROM container-registry.oracle.com/os/oraclelinux:10-slim
-RUN microdnf install -y zlib && microdnf clean all
+RUN microdnf upgrade -y && microdnf install -y zlib && microdnf clean all
 WORKDIR /app
 COPY --from=build /app/target/wordle-duel-service /app/wordle-duel-service
 USER 65532:65532

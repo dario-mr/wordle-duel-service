@@ -3,16 +3,16 @@ package com.dariom.wds.it.config;
 import static org.testcontainers.containers.wait.strategy.Wait.forListeningPort;
 
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 public final class SharedContainers {
 
-  public static final PostgreSQLContainer<?> POSTGRES;
+  public static final PostgreSQLContainer POSTGRES;
   public static final GenericContainer<?> REDIS;
 
   static {
     if (System.getenv("SPRING_DATASOURCE_URL") == null) {
-      POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+      POSTGRES = new PostgreSQLContainer("postgres:16-alpine")
           .withUsername("test")
           .withPassword("test")
           .withDatabaseName("postgres")
