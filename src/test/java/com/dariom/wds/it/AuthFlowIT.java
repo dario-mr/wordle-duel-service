@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import tools.jackson.databind.ObjectMapper;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.web.WebAttributes;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -119,5 +121,12 @@ class AuthFlowIT extends AbstractRedisTest {
         && cookie.contains("Max-Age=0"));
     assertThat(setCookies).anyMatch(cookie -> cookie.startsWith("WD-XSRF-TOKEN=")
         && cookie.contains("Max-Age=0"));
+  }
+
+  @Test
+  void login_thatFails_returns401WithoutKeepingTheExceptionInTheSession() throws Exception {
+    mockMvc.perform(get("/login/oauth2/code/google").param("code", "x").param("state", "unknown"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(request().sessionAttributeDoesNotExist(WebAttributes.AUTHENTICATION_EXCEPTION));
   }
 }

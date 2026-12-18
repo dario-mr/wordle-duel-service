@@ -4,6 +4,7 @@ import static org.springframework.data.web.config.EnableSpringDataWebSupport.Pag
 
 import com.dariom.wds.config.nativeimage.CaffeineRuntimeHints;
 import com.dariom.wds.config.nativeimage.LiquibaseRuntimeHints;
+import com.dariom.wds.config.nativeimage.LogbackRuntimeHints;
 import com.dariom.wds.config.nativeimage.PersistenceRuntimeHints;
 import com.dariom.wds.config.nativeimage.SecurityRuntimeHints;
 import com.dariom.wds.config.nativeimage.SystemMetricsRuntimeHints;
@@ -22,6 +23,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 @ImportRuntimeHints({
     LiquibaseRuntimeHints.class,
+    LogbackRuntimeHints.class,
     CaffeineRuntimeHints.class,
     PersistenceRuntimeHints.class,
     SecurityRuntimeHints.class,

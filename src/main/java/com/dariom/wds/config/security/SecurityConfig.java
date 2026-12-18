@@ -13,6 +13,7 @@ import com.dariom.wds.service.auth.OAuthUserService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -53,6 +54,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
  *
  * <p>Both chains use the same server-side session, so REST and WebSocket handshakes share authentication.</p>
  */
+@Slf4j
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
@@ -119,6 +121,12 @@ public class SecurityConfig {
         .oauth2Login(oauth -> oauth
             .userInfoEndpoint(user -> user.oidcUserService(oidcUserService))
             .successHandler(oauth2SuccessHandler)
+            // The default handler keeps the exception in the session, client secret included,
+            // and the native image cannot serialize it.
+            .failureHandler((request, response, exception) -> {
+              log.warn("Login failed: {}", exception.getMessage());
+              writeErrorResponse(response, UNAUTHORIZED.value(), UNAUTHENTICATED);
+            })
         )
         .logout(logout -> logout
             .logoutUrl("/auth/logout")

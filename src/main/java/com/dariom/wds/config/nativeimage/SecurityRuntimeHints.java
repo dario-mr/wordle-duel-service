@@ -10,6 +10,8 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponseType;
 import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
+import org.springframework.security.web.savedrequest.DefaultSavedRequest;
+import org.springframework.security.web.savedrequest.SavedCookie;
 
 public class SecurityRuntimeHints implements RuntimeHintsRegistrar {
 
@@ -18,7 +20,9 @@ public class SecurityRuntimeHints implements RuntimeHintsRegistrar {
       OAuth2AuthorizationResponseType.class,
       AuthorizationGrantType.class,
       ClientAuthenticationMethod.class,
-      OidcUserInfo.class
+      OidcUserInfo.class,
+      DefaultSavedRequest.class,
+      SavedCookie.class
   );
 
   private static final List<TypeReference> SERIALIZABLE_JDK_TYPES = List.of(
@@ -27,6 +31,8 @@ public class SecurityRuntimeHints implements RuntimeHintsRegistrar {
       TypeReference.of("java.lang.Long"),
       TypeReference.of("java.lang.Number"),
       TypeReference.of("java.lang.String"),
+      TypeReference.of("java.lang.String$CaseInsensitiveComparator"),
+      TypeReference.of("java.lang.String[]"),
       TypeReference.of("java.net.URL"),
       TypeReference.of("java.time.Instant"),
       TypeReference.of("java.time.Ser"),
@@ -40,6 +46,8 @@ public class SecurityRuntimeHints implements RuntimeHintsRegistrar {
       TypeReference.of("java.util.HashSet"),
       TypeReference.of("java.util.LinkedHashMap"),
       TypeReference.of("java.util.LinkedHashSet"),
+      TypeReference.of("java.util.Locale"),
+      TypeReference.of("java.util.TreeMap"),
       TypeReference.of("org.springframework.security.authentication.AbstractAuthenticationToken"),
       TypeReference.of("org.springframework.security.core.authority.SimpleGrantedAuthority"),
       TypeReference.of("org.springframework.security.core.context.SecurityContextImpl"),
