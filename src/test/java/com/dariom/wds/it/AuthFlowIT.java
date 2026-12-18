@@ -3,11 +3,14 @@ package com.dariom.wds.it;
 import static com.dariom.wds.it.IntegrationTestHelper.CSRF_HEADER_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpHeaders.SET_COOKIE;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -128,5 +131,13 @@ class AuthFlowIT extends AbstractRedisTest {
     mockMvc.perform(get("/login/oauth2/code/google").param("code", "x").param("state", "unknown"))
         .andExpect(status().isUnauthorized())
         .andExpect(request().sessionAttributeDoesNotExist(WebAttributes.AUTHENTICATION_EXCEPTION));
+  }
+
+  @Test
+  void loginStart_behindPrefixStrippingProxy_keepsPrefixInRedirectUri() throws Exception {
+    mockMvc.perform(get("/oauth2/authorization/google")
+            .header("X-Forwarded-Prefix", "/wordle-duel-service"))
+        .andExpect(header().string(LOCATION,
+            containsString("/wordle-duel-service/login/oauth2/code/google")));
   }
 }

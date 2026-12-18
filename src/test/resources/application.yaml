@@ -1,4 +1,7 @@
 server:
+  request.header.forwarded: # same as main
+    strategy: framework
+    use-prefix: true
   servlet:
     session:
       cookie:

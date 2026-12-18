@@ -1,6 +1,9 @@
 server:
   port: ${PORT:8088}
-  forward-headers-strategy: framework # honor the original external request context (host, scheme, prefix)
+  # honor the original external request context (host, scheme, prefix)
+  request.header.forwarded:
+    strategy: framework
+    use-prefix: true # the proxy strips /wordle-duel-service; OAuth redirect URIs need it back
   servlet:
     session:
       cookie:
