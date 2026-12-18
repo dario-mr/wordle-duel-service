@@ -109,12 +109,22 @@ function cookie(user, csrfToken) {
   return values.join('; ');
 }
 
-function expectStatus(response, expectedStatus, operation) {
-  const detail = response.error
-      ? ' (' + response.error + ', error_code=' + response.error_code + ')'
-      : '';
-  failUnless(response.status === expectedStatus,
-      operation + ' returned ' + response.status + ', expected ' + expectedStatus + detail);
+function expectStatus(response, expectedStatus, operation, method, path) {
+  if (response.status !== expectedStatus) {
+    const body = typeof response.body === 'string' ? response.body : '';
+    const contentType = response.headers['Content-Type'] || response.headers['content-type'] || '';
+    const traceId = response.headers['X-Trace-Id'] || response.headers['x-trace-id'] || '';
+    const detail = [
+      method && path ? 'request=' + method + ' ' + path : '',
+      'status=' + response.status,
+      'expected=' + expectedStatus,
+      contentType ? 'content_type=' + contentType : '',
+      traceId ? 'trace_id=' + traceId : '',
+      response.error ? 'error=' + response.error + ', error_code=' + response.error_code : '',
+      'body=' + JSON.stringify(body.slice(0, 2000)) + (body.length > 2000 ? ' (truncated)' : ''),
+    ].filter(Boolean).join(', ');
+    failUnless(false, operation + ' failed (' + detail + ')');
+  }
   return response;
 }
 
@@ -135,7 +145,7 @@ function request(user, method, path, body, expectedStatus, operation) {
     headers,
     redirects: 0,
     timeout: '15s',
-  }), expectedStatus, operation);
+  }), expectedStatus, operation, method, path);
 }
 
 function authenticate(user) {
@@ -144,7 +154,7 @@ function authenticate(user) {
     redirects: 0,
     timeout: '15s',
   });
-  expectStatus(response, 200, 'get_me');
+  expectStatus(response, 200, 'get_me', 'GET', '/api/v1/users/me');
   failUnless(response.json('id') === user.id, 'Session does not belong to the configured user ID');
   return user;
 }
