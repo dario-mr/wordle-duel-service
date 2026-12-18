@@ -40,6 +40,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @Slf4j
 @Order(1)
@@ -115,6 +116,14 @@ public class ApiErrorHandler {
     log.error(ex.getMessage());
     return ResponseEntity.status(INTERNAL_SERVER_ERROR)
         .body(new ErrorResponse(DICTIONARY_EMPTY));
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ErrorResponse> handleArgumentTypeMismatch(
+      MethodArgumentTypeMismatchException ex) {
+    log.warn("Request validation failed: invalid value for parameter={}", ex.getName());
+    return ResponseEntity.status(BAD_REQUEST)
+        .body(new ErrorResponse(GENERIC_BAD_REQUEST));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
